@@ -1,0 +1,10 @@
+# 本地驗證快照（next-20261124）
+
+這個 patch 是 ~/Downloads/cj-verify 工作區的完整 diff（19 個檔案），
+是 2026-11-24 linux-next 快照的 cjktty 字型/滾動支援補丁本地驗證版。
+
+**與權威 patch 的關係**：`cjktty-code-next-7.4.patch` 是 2026-11-25 更新版
+（README 記載的 bitblit par 修正等），那個才是權威源。本檔只是 cj-verify
+工作區的存檔快照，供 diff 對照，不要單獨套用。
+
+cj-verify 的 kernel.org fetch 太慢（>600s timeout），所以本機未重新 rebase。
