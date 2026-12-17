@@ -325,9 +325,9 @@ index 21527d849..b972f2e33 100644
  		if (par->rotated.buf)
  			font_data_put(par->rotated.buf);
 +#ifdef CONFIG_FONT_CJK
-+		/* cjktty-next: buf_utf is plain kvalloc'd memory (not a
-+		 * font_data_t refcount object), free it the CJK way. */
-+		kvfree(par->rotated.buf_utf);
++		/* buf_utf is a refcounted font_data_t; release it by refcount. */
++		if (par->rotated.buf_utf)
++			font_data_put(par->rotated.buf_utf);
 +#endif
  #endif
  		kfree(info->fbcon_par);
@@ -382,22 +382,24 @@ index 21527d849..b972f2e33 100644
  		vc->vc_complement_mask <<= 1;
  
  	updatescrollmode(p, info, vc);
-@@ -2514,6 +2526,9 @@ static int fbcon_do_set_font(struct vc_data *vc, int w, int h, int charcount,
+@@ -2514,6 +2526,10 @@ static int fbcon_do_set_font(struct vc_data *vc, int w, int h, int charcount,
  	if (rotated_saved) {
  		if (saved_rotated.buf)
  			font_data_put(saved_rotated.buf);
 +#ifdef CONFIG_FONT_CJK
-+		kvfree(saved_rotated.buf_utf);
++		if (saved_rotated.buf_utf)
++			font_data_put(saved_rotated.buf_utf);
 +#endif
  	}
  #endif
  	if (old_fontdata)
-@@ -2530,6 +2545,9 @@ static int fbcon_do_set_font(struct vc_data *vc, int w, int h, int charcount,
+@@ -2530,6 +2546,10 @@ static int fbcon_do_set_font(struct vc_data *vc, int w, int h, int charcount,
  	if (rotated_saved) {
  		if (par->rotated.buf)
  			font_data_put(par->rotated.buf);
 +#ifdef CONFIG_FONT_CJK
-+		kvfree(par->rotated.buf_utf);
++		if (par->rotated.buf_utf)
++			font_data_put(par->rotated.buf_utf);
 +#endif
  		par->rotated = saved_rotated;
  	}
@@ -425,7 +427,7 @@ index acdb00759..ff632518b 100644
 +	 */
 +	size_t bufsize;              /* size of rotated.buf (CJK shadow) */
 +	font_data_t *fontdata_utf;   /* CJK font source */
-+	u8 *buf_utf;                 /* rotated CJK glyphs */
++	font_data_t *buf_utf;        /* rotated CJK glyphs */
 +	size_t bufsize_utf;
 +#endif
  };
